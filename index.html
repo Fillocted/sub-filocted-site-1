@@ -1,10 +1,71 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
-  <meta charset="UTF-8">
-  <title>Filocted</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filocted: Ploaia de stele</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#101033;font-family:"Trebuchet MS",sans-serif}
+  canvas{display:block;touch-action:none;cursor:pointer}
+</style>
 </head>
 <body>
-  <h1>Salut! Site-ul meu funcționează.</h1>
+<canvas></canvas>
+<script>
+const cv = document.querySelector('canvas'), c = cv.getContext('2d');
+let W, H, items, score, lives, timer, x, playing = false, over = false, record = 0;
+try { record = +localStorage.getItem('record') || 0; } catch {}
+
+function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; x = W / 2; }
+
+function start() { items = []; score = 0; lives = 3; timer = 0; playing = true; over = false; }
+
+function text(t, y, size, color = '#fff') {
+  c.font = `bold ${size}px Trebuchet MS, sans-serif`;
+  c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(t, W / 2, y, W - 20);
+}
+
+function frame() {
+  c.fillStyle = '#101033'; c.fillRect(0, 0, W, H);
+  if (playing) {
+    if (--timer <= 0) {
+      items.push({ x: 25 + Math.random() * (W - 50), y: -30, bomb: Math.random() < 0.28,
+                   v: 3 + Math.random() * 2 + score / 12 });
+      timer = Math.max(14, 45 - score);
+    }
+    for (const it of items) {
+      it.y += it.v;
+      if (!it.done && Math.abs(it.y - (H - 60)) < 30 && Math.abs(it.x - x) < 55) {
+        it.done = true;
+        if (it.bomb) lives--; else score++;
+      }
+    }
+    items = items.filter(it => !it.done && it.y < H + 30);
+    if (lives <= 0) {
+      playing = false; over = true;
+      record = Math.max(record, score);
+      try { localStorage.setItem('record', record); } catch {}
+    }
+    c.font = '36px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
+    for (const it of items) c.fillText(it.bomb ? '💣' : '⭐', it.x, it.y);
+    c.font = '64px sans-serif';
+    c.fillText('🚀', x, H - 60);
+    text(`Stele: ${score}    ${'❤️'.repeat(Math.max(lives, 0))}`, 30, 22);
+  } else {
+    text('PLOAIA DE STELE', H / 2 - 80, 40, '#ffd166');
+    text(over ? `Ai prins ${score} stele` : 'Prinde ⭐ și ferește-te de 💣', H / 2 - 20, 22);
+    text('Apasă ca să joci', H / 2 + 30, 26, '#06d6a0');
+    text(`Record: ${record}`, H / 2 + 80, 18);
+  }
+  requestAnimationFrame(frame);
+}
+
+cv.onpointerdown = e => { if (!playing) start(); x = e.clientX; };
+cv.onpointermove = e => x = e.clientX;
+addEventListener('resize', resize);
+resize();
+frame();
+</script>
 </body>
 </html>
