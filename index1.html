@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duel Galactic</title>
+<style>
+  html,body{margin:0;height:100%;background:#120d26;color:#fff;font-family:"Trebuchet MS",sans-serif}
+  body{display:flex;justify-content:center}
+  main{width:100%;max-width:420px;height:100%;display:flex;flex-direction:column;align-items:center;overflow:auto;text-align:center}
+  canvas{flex:1;min-height:0;max-width:100%;touch-action:none}
+  h1{margin:40px 0 8px;font-size:2.2rem;color:#ffd166}
+  button{font:inherit;padding:10px 14px;margin:4px;border-radius:12px;border:2px solid #555;background:#221a45;color:#fff;cursor:pointer}
+  button.on{border-color:#3ef0c0;background:#1d3d4a}
+  .big{font-size:1.3rem;width:220px}
+  .card{width:90%}
+  nav{display:flex;flex-wrap:wrap;justify-content:center;padding:4px}
+</style>
+</head>
+<body>
+<main></main>
+<script>
+const T = [
+  { icon:'🤖', name:'Robot', info:'echilibrat', cost:3, hp:90, dmg:.5, speed:.6, range:34, price:0 },
+  { icon:'🛸', name:'Dronă', info:'rapidă și ieftină', cost:2, hp:40, dmg:.35, speed:1.3, range:34, price:0 },
+  { icon:'🦾', name:'Colos', info:'foarte rezistent', cost:6, hp:260, dmg:.9, speed:.35, range:34, price:0 },
+  { icon:'🔫', name:'Laser', info:'atacă de la distanță', cost:4, hp:55, dmg:.45, speed:.5, range:140, price:100 },
+  { icon:'🛰️', name:'Medic', info:'vindecă aliații', cost:4, hp:80, dmg:.15, speed:.55, range:34, heal:.3, price:200 },
+  { icon:'☄️', name:'Cometă', info:'viteză și forță, dar fragilă', cost:4, hp:35, dmg:1.6, speed:1.8, range:34, price:300 },
+  { icon:'🐉', name:'Dragon', info:'lovește mai mulți odată', cost:7, hp:180, dmg:.8, speed:.5, range:80, splash:true, price:500 }
+];
+let save = { coins:0, level:1, owned:[0,1,2], team:[0,1,2] };
+try { save = { ...save, ...JSON.parse(localStorage.getItem('duel')) }; } catch {}
+const store = () => { try { localStorage.setItem('duel', JSON.stringify(save)); } catch {} };
+
+const app = document.querySelector('main');
+let game = null;
+
+function el(tag, text, parent = app, click) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (click) e.onclick = click;
+  parent.append(e);
+  return e;
+}
+const button = (text, click, parent, cls = '') => Object.assign(el('button', text, parent, click), { className: cls });
+
+function home() {
+  game = null; app.innerHTML = '';
+  el('h1', 'DUEL GALACTIC');
+  el('p', `💰 ${save.coins} monede · Nivel ${save.level}`);
+  el('p', save.team.map(i => T[i].icon).join('  ')).style.fontSize = '3rem';
+  button('▶ Joacă', play, app, 'big');
+  button('👥 Personaje', shop, app, 'big');
+  el('p', 'Alege un personaj și apasă pe o bandă. Distruge baza 👾. Victoriile îți aduc monede.').style.padding = '0 24px';
+}
+
+function shop() {
+  app.innerHTML = '';
+  el('h2', `💰 ${save.coins} · Echipa ${save.team.length}/4`);
+  T.forEach((t, i) => {
+    const owned = save.owned.includes(i), on = save.team.includes(i);
+    const label = on ? '✅ în echipă' : owned ? 'adaugă' : `🔒 ${t.price} monede`;
+    button(`${t.icon} ${t.name} ⚡${t.cost} · ${t.info} · ${label}`, () => {
+      if (!owned) {
+        if (save.coins < t.price) return;
+        save.coins -= t.price; save.owned.push(i);
+      } else if (on) {
+        if (save.team.length > 1) save.team = save.team.filter(j => j !== i);
+      } else if (save.team.length < 4) save.team.push(i);
+      store(); shop();
+    }, app, 'card' + (on ? ' on' : ''));
+  });
+  el('p', 'Apasă pe un personaj din echipă ca să îl scoți.');
+  button('⬅ Meniu', home, app, 'big');
+}
+
+function play() {
+  app.innerHTML = '';
+  button('⬅ Meniu', home);
+  const cv = el('canvas', '');
+  cv.width = 360; cv.height = 560;
+  const nav = el('nav', '');
+  const g = game = { c: cv.getContext('2d'), units: [], me: 1000, foe: 1000, energy: 5, foeEnergy: 3, pick: save.team[0], next: 0, over: '' };
+  save.team.forEach(i => {
+    const b = button(`${T[i].icon} ⚡${T[i].cost}`, () => {
+      g.pick = i;
+      [...nav.children].forEach(x => x.classList.toggle('on', x === b));
+    }, nav, i === g.pick ? 'on' : '');
+  });
+  cv.onpointerdown = e => {
+    if (g.over) return play();
+    const r = cv.getBoundingClientRect();
+    const scale = Math.min(r.width / 360, r.height / 560);
+    const x = (e.clientX - r.left - (r.width - 360 * scale) / 2) / scale;
+    const lane = Math.max(0, Math.min(2, Math.floor(x / 120)));
+    const t = T[g.pick];
+    if (g.energy >= t.cost) { g.energy -= t.cost; spawn(g.pick, lane, 1); }
+  };
+}
+
+function spawn(type, lane, side) {
+  game.units.push({ ...T[type], max: T[type].hp, lane, side, y: side > 0 ? 500 : 60 });
+}
+
+function update(g) {
+  g.energy = Math.min(10, g.energy + 1 / 75);
+  g.foeEnergy = Math.min(10, g.foeEnergy + (0.7 + Math.min(save.level, 12) * 0.07) / 75);
+  if (g.foeEnergy >= T[g.next].cost) {
+    g.foeEnergy -= T[g.next].cost;
+    const threat = g.units.find(u => u.side > 0 && u.y < 300);
+    spawn(g.next, threat ? threat.lane : Math.floor(Math.random() * 3), -1);
+    g.next = Math.floor(Math.random() * Math.min(T.length, 2 + save.level));
+  }
+  for (const u of g.units) {
+    if (u.hp <= 0) continue;
+    if (u.heal)
+      for (const a of g.units)
+        if (a !== u && a.side === u.side && a.lane === u.lane && a.hp > 0 && Math.abs(a.y - u.y) < 70)
+          a.hp = Math.min(a.max, a.hp + u.heal);
+    const near = g.units.filter(v => v.side !== u.side && v.lane === u.lane && v.hp > 0 && Math.abs(v.y - u.y) < u.range);
+    if (near.length) (u.splash ? near : [near[0]]).forEach(v => v.hp -= u.dmg);
+    else if (u.side > 0 ? u.y > 60 : u.y < 500) u.y -= u.speed * u.side;
+    else if (u.side > 0) g.foe -= u.dmg;
+    else g.me -= u.dmg;
+  }
+  g.units = g.units.filter(u => u.hp > 0);
+  if (g.foe <= 0) {
+    const prize = 80 + save.level * 20;
+    save.coins += prize; save.level++; store();
+    g.over = `Victorie! +${prize} 💰`;
+  } else if (g.me <= 0) {
+    save.coins += 20; store();
+    g.over = 'Înfrângere! +20 💰';
+  }
+}
+
+function draw(g) {
+  const c = g.c;
+  const text = (t, x, y, size) => {
+    c.font = `${size}px Trebuchet MS, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#fff'; c.fillText(t, x, y);
+  };
+  for (let i = 0; i < 3; i++) { c.fillStyle = i % 2 ? '#241b4d' : '#1c1540'; c.fillRect(i * 120, 0, 120, 560); }
+  text(`👾 ${Math.max(0, Math.ceil(g.foe))}`, 180, 24, 24);
+  text(`🌍 ${Math.max(0, Math.ceil(g.me))}`, 180, 532, 24);
+  for (const u of g.units) {
+    const x = u.lane * 120 + 60;
+    text(u.icon, x, u.y, 32);
+    c.fillStyle = u.side > 0 ? '#3ef0c0' : '#ff5d7a';
+    c.fillRect(x - 20, u.y + 20, 40 * u.hp / u.max, 4);
+  }
+  c.fillStyle = '#ffd166'; c.fillRect(0, 552, g.energy * 36, 8);
+  if (g.over) { text(g.over, 180, 260, 32); text('Apasă pentru alt duel', 180, 310, 18); }
+}
+
+let last = performance.now(), acc = 0;
+function loop(now) {
+  acc = Math.min(acc + now - last, 100); last = now;
+  while (acc >= 1000 / 60) { if (game && !game.over) update(game); acc -= 1000 / 60; }
+  if (game) draw(game);
+  requestAnimationFrame(loop);
+}
+home();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
