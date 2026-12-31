@@ -80,40 +80,46 @@
     main.playing>nav:not(.hand){grid-column:2;grid-row:3}
     .hand button{min-width:100px;font-size:.95rem}
   }
+  .hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;padding:2px}
+  .hand button{min-width:0;margin:1px;padding:2px;font-size:.68rem}
+  .hand button>img:first-child{width:26px!important;height:26px!important}
+  .topbar button{padding:2px 8px;margin:2px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  main>nav.result{position:fixed;left:50%;top:58%;transform:translateX(-50%);width:min(90%,340px);z-index:20;padding:10px;border-radius:16px;background:#160f33ee;border:2px solid #3ef0c0;flex-direction:column;align-items:center}
 </style>
 </head>
 <body>
 <main></main>
 <script>
 const T = [
-  { name:'Robot', info:'echilibrat', cost:3, hp:90, dmg:.5, speed:.6, range:34, price:0 },
-  { name:'Dronă', fly:true, info:'rapidă și ieftină', cost:2, hp:40, dmg:.35, speed:1.3, range:34, price:0 },
-  { name:'Colos', info:'foarte rezistent', cost:4, hp:260, dmg:.9, speed:.35, range:34, price:0 },
-  { name:'Laser', info:'atacă de la distanță', cost:4, hp:55, dmg:.45, speed:.5, range:140, price:100 },
-  { name:'Medic', info:'vindecă aliații', cost:4, hp:110, dmg:.25, speed:.55, range:34, heal:.3, price:200 },
-  { name:'Cometă', info:'viteză și forță, dar fragilă', cost:4, hp:70, dmg:1.6, speed:1.8, range:34, price:300 },
-  { name:'Dragon', fly:true, info:'lovește mai mulți odată', cost:5, hp:95, dmg:.45, speed:.5, range:80, splash:true, price:500 },
-  { name:'Scut', info:'zid aproape de netrecut', cost:3, hp:380, dmg:.15, speed:.3, range:34, price:250 },
-  { name:'Lunetist', info:'rază foarte lungă', cost:5, hp:45, dmg:.35, speed:.35, range:230, price:600 },
-  { name:'Caracatița', info:'atacă în grup și se vindecă', cost:6, hp:160, dmg:.5, speed:.4, range:90, splash:true, heal:.2, self:true, price:900 },
-  { name:'Scânteie', info:'mică și ieftină', cost:1, hp:25, dmg:0.3, speed:1.4, range:34,  price:150 },
+  { name:'Robot', info:'echilibrat', cost:3, hp:106, dmg:0.59, speed:.6, range:34, price:0 },
+  { name:'Dronă', fly:true, info:'rapidă și ieftină', cost:2, hp:47, dmg:0.41, speed:1.3, range:34, price:0 },
+  { name:'Colos', info:'foarte rezistent', cost:4, hp:260, dmg:0.9, speed:.35, range:34, price:0 },
+  { name:'Laser', info:'atacă de la distanță', cost:4, hp:55, dmg:0.45, speed:.5, range:140, price:100 },
+  { name:'Medic', info:'vindecă aliații', cost:4, hp:153, dmg:0.35, speed:.55, range:34, heal:.3, price:200 },
+  { name:'Cometă', info:'viteză și forță, dar fragilă', cost:4, hp:83, dmg:1.89, speed:1.8, range:34, price:300 },
+  { name:'Dragon', fly:true, info:'lovește mai mulți odată', cost:5, hp:95, dmg:0.45, speed:.5, range:80, splash:true, price:500 },
+  { name:'Scut', info:'zid aproape de netrecut', cost:3, hp:380, dmg:0.15, speed:.3, range:34, price:250 },
+  { name:'Lunetist', info:'rază foarte lungă', cost:5, hp:45, dmg:0.35, speed:.35, range:230, price:600 },
+  { name:'Caracatița', info:'atacă în grup și se vindecă', cost:6, hp:160, dmg:0.5, speed:.4, range:90, splash:true, heal:.2, self:true, price:900 },
+  { name:'Scânteie', info:'mică și ieftină', cost:1, hp:30, dmg:0.35, speed:1.4, range:34,  price:150 },
   { name:'Arici', info:'țepos și rezistent', cost:3, hp:130, dmg:0.45, speed:0.5, range:34,  price:200 },
-  { name:'Vultur', info:'zboară repede', cost:3, hp:60, dmg:0.5, speed:1.1, range:34, fly:true, price:250 },
+  { name:'Vultur', info:'zboară repede', cost:3, hp:71, dmg:0.59, speed:1.1, range:34, fly:true, price:250 },
   { name:'Bombardier', info:'bombardează din aer', cost:6, hp:110, dmg:0.45, speed:0.45, range:80, fly:true, splash:true, price:700 },
   { name:'Tun', info:'trage departe, merge greu', cost:5, hp:90, dmg:0.7, speed:0.25, range:170,  price:450 },
-  { name:'Ninja', info:'atac rapid', cost:3, hp:50, dmg:0.8, speed:1.3, range:34,  price:350 },
+  { name:'Ninja', info:'atac rapid', cost:3, hp:70, dmg:1.11, speed:1.3, range:34,  price:350 },
   { name:'Yeti', info:'lovește în zonă', cost:5, hp:220, dmg:0.55, speed:0.4, range:45, splash:true, price:550 },
-  { name:'Meduză', info:'vindecă din aer', cost:5, hp:90, dmg:0.2, speed:0.5, range:60, fly:true, heal:.3, price:500 },
+  { name:'Meduză', info:'vindecă din aer', cost:5, hp:125, dmg:0.28, speed:0.5, range:60, fly:true, heal:.3, price:500 },
   { name:'Rinocer', info:'tanc rapid', cost:5, hp:230, dmg:0.6, speed:0.9, range:34,  price:650 },
-  { name:'Fantomă', info:'plutește peste trupe', cost:4, hp:70, dmg:0.6, speed:0.8, range:34, fly:true, price:800 },
-  { name:'Broască', info:'sare iute', cost:2, hp:55, dmg:0.4, speed:1, range:34,  price:160 },
+  { name:'Fantomă', info:'plutește peste trupe', cost:4, hp:83, dmg:0.71, speed:0.8, range:34, fly:true, price:800 },
+  { name:'Broască', info:'sare iute', cost:2, hp:65, dmg:0.47, speed:1, range:34,  price:160 },
   { name:'Cactus', info:'zid cu țepi', cost:3, hp:170, dmg:0.35, speed:0.3, range:34,  price:220 },
-  { name:'Ciupercă', info:'vindecă puțin', cost:3, hp:70, dmg:0.2, speed:0.5, range:34, heal:.2, price:240 },
-  { name:'Pinguin', info:'echilibrat', cost:3, hp:95, dmg:0.5, speed:0.6, range:34,  price:260 },
-  { name:'Vulpe', info:'foarte rapidă', cost:3, hp:55, dmg:0.7, speed:1.5, range:34,  price:320 },
-  { name:'Albină', info:'zboară și înțeapă', cost:2, hp:35, dmg:0.55, speed:1.2, range:34, fly:true, price:180 },
+  { name:'Ciupercă', info:'vindecă puțin', cost:3, hp:97, dmg:0.28, speed:0.5, range:34, heal:.2, price:240 },
+  { name:'Pinguin', info:'echilibrat', cost:3, hp:112, dmg:0.59, speed:0.6, range:34,  price:260 },
+  { name:'Vulpe', info:'foarte rapidă', cost:3, hp:77, dmg:0.97, speed:1.5, range:34,  price:320 },
+  { name:'Albină', info:'zboară și înțeapă', cost:2, hp:41, dmg:0.65, speed:1.2, range:34, fly:true, price:180 },
   { name:'Crab', info:'blindat', cost:4, hp:210, dmg:0.45, speed:0.45, range:34,  price:330 },
-  { name:'Liliac', info:'zburător rapid', cost:2, hp:40, dmg:0.45, speed:1.4, range:34, fly:true, price:190 },
+  { name:'Liliac', info:'zburător rapid', cost:2, hp:47, dmg:0.53, speed:1.4, range:34, fly:true, price:190 },
   { name:'Cavaler', info:'luptător solid', cost:4, hp:160, dmg:0.7, speed:0.55, range:34,  price:380 },
   { name:'Vrăjitor', info:'magie de la distanță', cost:5, hp:65, dmg:0.55, speed:0.4, range:150, splash:true, price:620 },
   { name:'Magnet', info:'dur și lent', cost:4, hp:230, dmg:0.4, speed:0.35, range:34,  price:420 },
@@ -129,7 +135,7 @@ const T = [
 ];
 let save = { coins:0, level:1, owned:[0,1,2], team:[0,1,2], streak:0, skin:{}, skins:[], done:0, units:0, spells:0 };
 try { save = { ...save, ...JSON.parse(localStorage.getItem('duel')) }; } catch {}
-const DIFF = [['Ușor', .65], ['Mediu', 1], ['Greu', 1.4]];
+const DIFF = [['Ușor', .65], ['Mediu', 1], ['Greu', 1.25]];
 const SPELLS = [['sp0', 'Meteorit', 4], ['sp1', 'Îngheț', 3], ['sp2', 'Vindecare', 3], ['sp3', 'Scut', 2]];
 let lastHit = 0;
 const hit = (v, d) => {
@@ -138,12 +144,33 @@ const hit = (v, d) => {
   if (game && game.time - lastHit > 14) { lastHit = game.time; beep(170, .05, .025); }
 };
 const SKINS = [null, { name: 'Regal', price: 300, filter: 'sepia(1) saturate(3)' }, { name: 'Cosmic', price: 600, filter: 'hue-rotate(150deg) saturate(1.6)' }];
+const FRAMES = new Map();
+const canvas200 = () => Object.assign(document.createElement('canvas'), { width: 200, height: 200 });
+function frameOf(u, time, k) {
+  const step = Math.floor(time / 4) % 10, walk = u.moved >= time - 2 && !u.frozen;
+  const key = [u.name, u.side, k || 0, walk, !!u.frozen, step].join();
+  let out = FRAMES.get(key);
+  if (out) return out;
+  const art = canvas200(), a = art.getContext('2d');
+  a.translate(100, 140); a.scale(2, 2);
+  if (k) a.filter = SKINS[k].filter;
+  body(a, { name: u.name, side: u.side, frozen: u.frozen, moved: walk ? step * 4 : -99 }, step * 4);
+  a.setTransform(1, 0, 0, 1, 0, 0); a.filter = 'none'; a.globalCompositeOperation = 'source-atop';
+  const shade = a.createLinearGradient(60, 40, 140, 170);
+  shade.addColorStop(0, '#ffffff66'); shade.addColorStop(.45, '#ffffff00'); shade.addColorStop(1, '#10002088');
+  a.fillStyle = shade; a.fillRect(0, 0, 200, 200);
+  const edge = canvas200(), e = edge.getContext('2d');
+  e.drawImage(art, 0, 0); e.globalCompositeOperation = 'source-in'; e.fillStyle = '#0b0618'; e.fillRect(0, 0, 200, 200);
+  out = canvas200(); const o = out.getContext('2d');
+  for (const [dx, dy] of [[-3,0],[3,0],[0,-3],[0,3],[-2,-2],[2,2],[-2,2],[2,-2]]) o.drawImage(edge, dx, dy);
+  o.drawImage(art, 0, 0);
+  if (FRAMES.size > 900) FRAMES.clear();
+  FRAMES.set(key, out);
+  return out;
+}
 function sprite(c, u, time) {
   const k = u.skin ?? (u.side > 0 ? save.skin?.[u.name] : 0);
-  c.save();
-  if (k) c.filter = (c.filter && c.filter !== 'none' ? c.filter + ' ' : '') + SKINS[k].filter;
-  body(c, u, time);
-  c.restore();
+  c.drawImage(frameOf(u, time, k), -50, -70, 100, 100);
   if (!k) return;
   c.save(); c.strokeStyle = '#100a24'; c.lineWidth = 1.5; c.beginPath();
   if (k === 1) { for (const p of [[-9,-37],[-10,-47],[-4,-41],[0,-49],[4,-41],[10,-47],[9,-37]]) c.lineTo(...p); c.closePath(); c.fillStyle = '#ffd166'; c.fill(); c.stroke(); }
@@ -157,7 +184,7 @@ function body(c, u, time) {
   const box = (x, y, w, h, color, r = 4) => { c.beginPath(); c.roundRect(x, y, w, h, r); paint(color); };
   const dot = (x, y, r, color) => { c.beginPath(); c.arc(x, y, r, 0, 7); paint(color); };
   const poly = (color, ...p) => { c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); paint(color); };
-  const eyes = (y, d = 5) => { dot(-d, y, 2.5, '#fff'); dot(d, y, 2.5, '#fff'); };
+  const eyes = (y, d = 5) => { for (const x of [-d, d]) { dot(x, y, 3.6, '#fff'); c.fillStyle = '#140a2a'; c.beginPath(); c.arc(x + .8, y + .4, 1.9, 0, 7); c.fill(); c.fillStyle = '#fff'; c.fillRect(x + .9, y - .9, 1, 1); } };
   const legs = color => { box(-10, 4 + s * 3, 7, 10, color); box(3, 4 - s * 3, 7, 10, color); };
   c.strokeStyle = '#100a24'; c.lineWidth = 2;
   ({
@@ -233,8 +260,9 @@ function el(tag, text, parent = app, click) {
 const button = (text, click, parent, cls = '') => Object.assign(el('button', text, parent, click), { className: cls });
 
 let mode = '', ac, note = 0;
-function beep(f, d = .08, v = .05) {
-  if (save.mute) return;
+function beep(f, d = .08, v = .05, kind = 'sfx') {
+  v *= save[kind] ?? (save.mute ? 0 : 1);
+  if (!v) return;
   try {
     ac = ac || new AudioContext(); ac.resume();
     const o = ac.createOscillator(), n = ac.createGain();
@@ -243,11 +271,11 @@ function beep(f, d = .08, v = .05) {
     o.start(); o.stop(ac.currentTime + d);
   } catch {}
 }
-setInterval(() => { if (game && !game.over && !game.paused) beep([220, 262, 330, 262, 196, 247, 294, 247][note++ % 8], .3, .02); }, 400);
+setInterval(() => { if (game && !game.over && !game.paused) beep([220, 262, 330, 262, 196, 247, 294, 247][note++ % 8], .3, .02, 'music'); }, 400);
 function tutorial() {
   app.innerHTML = '';
   el('h2', 'Cum se joacă');
-  for (const t of ['1. Alege o carte.', '2. Apasă pe o bandă ca să trimiți unitatea.', '3. Distruge turnul, apoi baza 👾.', '4. Vrăjile se aplică pe toată banda.']) el('p', t);
+  for (const t of ['1. Trage o carte pe o bandă (sau apasă cartea, apoi banda).', '2. Energia se reîncarcă în timp. Distruge turnul, apoi baza.', '3. Unitățile zburătoare trec peste cele de jos. Le lovesc doar turnurile, zburătoarele și cele cu rază lungă.', '☄️ Meteorit: lovește toți inamicii de pe o bandă.', '❄️ Îngheț: îi oprește câteva secunde.', '💚 Vindecare: reface viața unităților tale.', '🛡️ Scut: le apără o scurtă vreme.', 'După 3 minute, turnurile pierd treptat din viață.']) el('p', t);
   button('Am înțeles', () => { save.seen = true; store(); home(); }, app, 'big');
 }
 function daily() {
@@ -312,6 +340,11 @@ function write(c, t, x, y, size) {
   c.textAlign = 'left';
   parts.forEach((p, i) => { if (i % 2) c.drawImage(doodle(p), at, y - size * .6, size * 1.2, size * 1.2); else c.fillText(p, at, y); at += w[i]; });
 }
+const SCENES = {};
+function scene(id) {
+  if (!SCENES[id]) { const cv = Object.assign(document.createElement('canvas'), { width: 360, height: 560 }); ground(cv.getContext('2d'), id, 0); SCENES[id] = cv; }
+  return SCENES[id];
+}
 function ground(c, id, time) {
   const look = { soare: ['#ffd23f', '#d9480f'], mercur: ['#8b8580', '#3b3734'], venus: ['#e8b45a', '#7a4a1c'], pamant: ['#1c6fc4', '#0b2f5c'], marte: ['#c1502e', '#4a1a10'], jupiter: ['#c99a6b', '#6e4630'], saturn: ['#d9c07e', '#5f4d2a'], uranus: ['#7fd9d6', '#1f6670'], neptun: ['#3b5bdb', '#101b52'] }[id];
   const g = c.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, look[0]); g.addColorStop(1, look[1]);
@@ -342,7 +375,7 @@ const PLANETS = [
   { id: 'soare', name: 'Soarele', rule: 'toți ard încet', need: 2000, burn: true }
 ];
 const chosen = () => PLANETS[save.planet ?? 0].need <= save.trophies ? PLANETS[save.planet ?? 0] : PLANETS[0];
-const planet = () => mode && mode !== '2v2' ? PLANETS[0] : chosen();
+const planet = () => mode && mode !== '2v2' && mode !== '1v1' ? PLANETS[0] : chosen();
 let cup = 0;
 function map() {
   app.innerHTML = '';
@@ -404,10 +437,13 @@ function settings() {
   app.innerHTML = '';
   el('h2', '⚙ Setări');
   button(`🎚️ Dificultate: ${DIFF[save.diff ?? 1][0]}`, () => { save.diff = ((save.diff ?? 1) + 1) % 3; store(); settings(); }, app, 'big');
-  button(save.mute ? '🔇 Sunet oprit' : '🔊 Sunet pornit', () => { save.mute = !save.mute; store(); settings(); }, app, 'big');
+  for (const [key, name] of [['music', 'Muzică'], ['sfx', 'Efecte']])
+    button(`${save[key] === 0 ? '🔇' : '🔊'} ${name}: ${Math.round((save[key] ?? 1) * 100)}%`, () => { const v = save[key] ?? 1; save[key] = v === 1 ? .5 : v ? 0 : 1; store(); settings(); }, app, 'big');
   button('❓ Tutorial', tutorial, app, 'big');
   button('🎖️ Realizări', awards, app, 'big');
-  button('🕹️ Toate jocurile', () => location.href = 'index.html', app, 'big');
+  const games = button('🕹️ Toate jocurile', () => location.href = 'index.html', app, 'big');
+  games.hidden = true;
+  if (!location.pathname.endsWith('index.html')) fetch('index.html').then(r => r.ok ? r.text() : '').then(x => games.hidden = !x.includes('Arcada')).catch(() => {});
   let sure = false;
   const r = button('🗑️ Șterge progresul', () => {
     if (!sure) { sure = true; r.textContent = 'Ștergi tot? Apasă din nou'; return; }
@@ -434,9 +470,10 @@ function home() {
   const road = box('panel');
   el('div', next ? `Următoarea planetă: ${next.name} · ${save.trophies}/${next.need} 🏆` : 'Toate planetele sunt deschise ⭐', road);
   box('fill', box('bar', road)).style.width = `${next ? save.trophies / next.need * 100 : 100}%`;
-  button('▶ LUPTĂ 2v2', () => { mode = '2v2'; play(); }, app, 'play');
+  button('▶ LUPTĂ 1 vs 1', () => { mode = '1v1'; play(); }, app, 'play');
   const grid = box('grid');
   const tile = (icon, label, click) => button(`${icon}\n${label}`, click, grid, 'tile');
+  tile('👥', '2v2', () => { mode = '2v2'; play(); });
   tile('🚀', `Nivele · ${save.level}`, () => { mode = ''; play(); });
   tile('🏆', 'Turneu', () => { mode = 'cup'; play(); });
   tile('🌊', `Rezistență`, () => { mode = 'surv'; play(); });
@@ -449,7 +486,7 @@ function home() {
 
 const RAR = [['Comun', '#aab3c5'], ['Rar', '#ff9f43'], ['Epic', '#c56bff'], ['Legendar', '#ffd93d']];
 const rarity = t => RAR[t.price <= 200 ? 0 : t.price <= 350 ? 1 : t.price <= 600 ? 2 : 3];
-let shopPos = 0;
+let shopPos = 0, order = 0, filter = 0;
 function shop() {
   app.innerHTML = '';
   el('h2', `Echipa ta ${save.team.length}/4 · 💰 ${save.coins}`);
@@ -466,8 +503,11 @@ function shop() {
   const deck = el('div', ''); deck.className = 'cards';
   save.team.forEach(i => make(i, deck));
   el('h2', `Colecția · ${save.owned.length}/${T.length}`);
+  const tools = el('div', ''); tools.className = 'chips';
+  button(`Sortare: ${['preț', 'cost', 'raritate'][order]}`, () => { order = (order + 1) % 3; shopPos = app.scrollTop; shop(); }, tools);
+  button(`Filtru: ${['toate', 'zburătoare', 'de sol'][filter]}`, () => { filter = (filter + 1) % 3; shopPos = app.scrollTop; shop(); }, tools);
   const all = el('div', ''); all.className = 'cards';
-  [...T.keys()].filter(i => !save.team.includes(i)).sort((a, b) => T[a].price - T[b].price).forEach(i => make(i, all));
+  [...T.keys()].filter(i => !save.team.includes(i) && (!filter || !!T[i].fly === (filter === 1))).sort((a, b) => order === 1 ? T[a].cost - T[b].cost : order === 2 ? RAR.indexOf(rarity(T[b])) - RAR.indexOf(rarity(T[a])) : T[a].price - T[b].price).forEach(i => make(i, all));
   button('⬅ Meniu', () => { shopPos = 0; home(); }, app, 'big');
   app.scrollTop = shopPos;
 }
@@ -502,11 +542,11 @@ function detail(i) {
 
 function play() {
   app.innerHTML = '';
-  button('⬅ Meniu', home);
+  const exit = button('⬅ Meniu', () => leave(exit));
   const pb = button('⏸ Pauză', () => { if (game.over) return; game.paused = !game.paused; pb.textContent = game.paused ? '▶ Continuă' : '⏸ Pauză'; });
   const bar = el('div', ''); bar.className = 'topbar'; bar.append(pb.previousSibling, pb);
   const cv = el('canvas', '');
-  cv.width = 720; cv.height = 1120; cv.getContext('2d').scale(2, 2);
+  cv.width = 540; cv.height = 840; cv.getContext('2d').scale(1.5, 1.5);
   const nav = el('nav', '');
   nav.className = 'hand';
   const g = game = { c: cv.getContext('2d'), units: [], me: 1000, foe: 1000, energy: 5, foeEnergy: 3, towers: [1, -1].map(side => [0, 1, 2].map(lane => ({ side, lane, y: side > 0 ? 450 : 110, hp: 300, shot: null }))).flat(), pick: save.team[0], next: 0, over: '' };
@@ -559,6 +599,7 @@ function play() {
 }
 
 function spawn(type, lane, side, bot) {
+  if ((bot || (side < 0 && mode !== 'duo')) && game.units.filter(u => u.side === side).length >= 14) return;
   const t = T[type], m = side > 0 && !bot && mode !== 'duo' ? 1 + ((save.up || {})[type] || 0) * .1 : 1;
   const life = t.hp * m * (planet().hp || 1);
   game.units.push({ ...t, ally: bot, ...(bot ? { skin: 0 } : {}), hp: life, max: life, dmg: t.dmg * m, speed: t.speed * m * (planet().speed || 1), lane, side, y: side > 0 ? 500 : 60 });
@@ -568,31 +609,35 @@ function spawn(type, lane, side, bot) {
 function update(g) {
   const boost = ++g.time > 5400 || planet().boost ? 2 : 1;
   g.energy = Math.min(10, g.energy + boost / 75);
-  g.foeEnergy = Math.min(10, g.foeEnergy + boost * (mode === 'duo' ? 1 : DIFF[save.diff ?? 1][1] * (.55 + Math.min(save.level, 12) * .025)) / 75);
+  g.foeEnergy = Math.min(10, g.foeEnergy + boost * (mode === 'duo' ? 1 : DIFF[save.diff ?? 1][1] * (mode === '2v2' || mode === '1v1' ? .5 + Math.min(save.trophies, 2000) / 5000 : .55 + Math.min(save.level, 12) * .025)) / 75);
   if (g.time === 1200 && (mode === '' || mode === 'cup') && save.level % 5 === 0) {
-    const hp = 500 + save.level * 20;
-    g.units.push({ name: 'Boss', hp, max: hp, dmg: 1, speed: .25, range: 60, splash: true, lane: 1, side: -1, y: 60 });
+    const first = save.level === 5, hp = first ? 280 : 500 + save.level * 20;
+    g.units.push({ name: 'Boss', hp, max: hp, dmg: first ? .4 : 1, speed: .25, range: 60, splash: true, lane: 1, side: -1, y: 60 });
     beep(90, .8, .15);
   }
   if (mode === 'surv') g.foeEnergy = Math.min(10, g.foeEnergy + g.time / 600000);
   if (mode === '2v2') {
-    g.foeEnergy = Math.min(10, g.foeEnergy + boost * .6 / 75);
+    g.foeEnergy = Math.min(10, g.foeEnergy + boost * .45 / 75);
     g.allyE = Math.min(10, g.allyE + boost * .9 / 75);
-    if (g.allyE >= T[g.allyNext].cost) {
-      const near = g.units.filter(u => u.side < 0).sort((p, q) => q.y - p.y)[0];
+    const near = g.units.filter(u => u.side < 0 && u.hp > 0).sort((p, q) => q.y - p.y)[0];
+    const next = T[g.allyNext];
+    if (near?.fly && !next.fly && next.range <= 34) g.allyNext = [3, 0, 3][g.time % 3] || 3;
+    if (g.allyE >= T[g.allyNext].cost && (near || g.allyE >= 7)) {
       g.allyE -= T[g.allyNext].cost; spawn(g.allyNext, near ? near.lane : Math.floor(Math.random() * 3), 1, true);
-      g.allyNext = [0, 1, 2, 3, 4][Math.floor(Math.random() * 5)];
+      const have = Math.min(T.length, 8 + Math.floor(save.trophies / 100));
+      do g.allyNext = Math.floor(Math.random() * have); while (T[g.allyNext].cost > 6);
     }
   }
-  const pool = [...T.keys()].slice(0, Math.min(T.length, 2 + save.level));
+  const pool = [...T.keys()].slice(0, Math.min(T.length, mode === '2v2' || mode === '1v1' ? 3 + Math.floor(save.trophies / 80) : 2 + save.level));
   const any = list => list[Math.floor(Math.random() * list.length)];
   const threat = mode !== 'duo' && g.units.filter(u => u.side > 0 && u.y < 360).sort((p, q) => p.y - q.y)[0];
   if (threat) {
     const good = pool.filter(i => T[i].cost <= g.foeEnergy && (!threat.fly || T[i].fly || T[i].range > 34));
     if (good.length && g.time % 40 === 0) { const i = any(good); g.foeEnergy -= T[i].cost; spawn(i, threat.lane, -1); }
   }
-  if (mode !== 'duo' && g.foeEnergy >= 8.5) {
-    const weak = g.towers.filter(w => w.side > 0).sort((p, q) => p.hp - q.hp)[0].lane;
+  if (mode !== 'duo' && g.foeEnergy >= 6) {
+    const mine = l => g.units.filter(u => u.side > 0 && u.lane === l).length;
+    const weak = g.towers.filter(w => w.side > 0).sort((p, q) => mine(p.lane) - mine(q.lane) || p.hp - q.hp)[0].lane;
     for (const i of [any([0, 2]), any(pool.filter(i => T[i].cost <= 4))])
       if (g.foeEnergy >= T[i].cost) { g.foeEnergy -= T[i].cost; spawn(i, weak, -1); }
   }
@@ -615,6 +660,10 @@ function update(g) {
     else if (u.side > 0) g.foe -= u.dmg;
     else g.me -= u.dmg;
   }
+  if (mode !== 'surv' && g.time > 10800) {
+    for (const w of g.towers) w.hp -= .15;
+    if (g.time > 14400) { g.me -= .4; g.foe -= .4; }
+  }
   for (const w of g.towers) {
     w.shot = w.hp > 0 && g.units.find(v => v.side !== w.side && v.lane === w.lane && v.hp > 0 && Math.abs(v.y - w.y) < 170);
     if (w.shot) hit(w.shot, .25);
@@ -630,17 +679,20 @@ function update(g) {
       g.over = `${sec}s · +${prize} 💰`; finish(g);
     }
   } else if (g.foe <= 0) {
-    const prize = Math.round((80 + save.level * 20) * ((save.diff ?? 1) === 2 ? 1.5 : 1));
+    const prize = Math.round((80 + Math.min(save.level, 15) * 15) * ((save.diff ?? 1) === 2 ? 1.5 : 1));
     const stars = g.me > (mode === '2v2' ? 1300 : 700) ? 3 : g.me > (mode === '2v2' ? 650 : 350) ? 2 : 1;
     daily(); save.wins++; save.stars = (save.stars || 0) + stars;
-    save.coins += prize; if (mode === '2v2') save.w2 = (save.w2 || 0) + 1; else save.level++; store();
+    save.coins += prize; if (mode === '2v2' || mode === '1v1') save.w2 = (save.w2 || 0) + 1; else save.level++; store();
     const cupGain = (save.diff ?? 1) === 2 ? 40 : 30;
     save.trophies += cupGain; g.note = `🏆 +${cupGain} trofee. `;
     if (++save.streak % 3 === 0) { save.chests = (save.chests || 0) + 1; g.note += '🎁 Ai primit un cufăr!'; }
-    if (mode === 'cup' && ++cup === 3) { cup = 0; save.coins += 500; save.cups = (save.cups || 0) + 1; }
+    if (mode === 'cup') {
+      if (++cup === 3) { cup = 0; save.coins += 500; save.cups = (save.cups || 0) + 1; g.note += ' 🏆 Turneu câștigat: +500 💰'; }
+      else g.note += ` Duel ${cup}/3 câștigat.`;
+    }
     store(); beep(1040, .6); g.over = `${'⭐'.repeat(stars)} +${prize} 💰`; finish(g);
   } else if (g.me <= 0) {
-    cup = 0; save.trophies = Math.max(0, save.trophies - 10); save.coins += 20; store();
+    cup = 0; save.streak = 0; save.trophies = Math.max(0, save.trophies - 10); save.coins += 20; store();
     g.over = 'Înfrângere! +20 💰'; finish(g);
   }
 }
@@ -667,14 +719,22 @@ function cast(g, side, k, lane) {
   beep(880, .3); g.flash = { lane, icon: SPELLS[k][0], t: 30 };
 }
 
+function leave(b) {
+  if (!game || game.over || !game.time) return home();
+  if (!game.asked) { game.asked = true; b.textContent = 'Sigur? Pierzi meciul'; setTimeout(() => { if (game) { game.asked = false; b.textContent = '⬅ Meniu'; } }, 3000); return; }
+  if (mode !== 'duo' && mode !== 'surv') { save.streak = 0; save.trophies = Math.max(0, save.trophies - 10); store(); }
+  cup = 0; home();
+}
+
 function finish(g) {
   setTimeout(() => {
     if (game !== g) return;
     const box = el('nav', '');
     if (g.note) el('p', g.note, box);
-    button('🔁 Joacă din nou', play, box);
+    button(mode !== 'cup' ? '🔁 Joacă din nou' : cup ? `▶ Duelul ${cup + 1} din 3` : '🏆 Turneu nou', play, box);
+    box.className = 'result';
     button('🏠 Meniu', home, box);
-    box.scrollIntoView();
+    
   }, 900);
 }
 
@@ -684,7 +744,7 @@ function draw(g) {
     c.font = `${size}px Trebuchet MS, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillStyle = '#fff'; write(c, t, x, y, size);
   };
-  ground(c, planet().id, g.time);
+  c.drawImage(scene(planet().id), 0, 0, 360, 560);
   c.setLineDash([10, 14]); c.lineDashOffset = -g.time / 3;
   for (let i = 0; i < 3; i++) {
     c.fillStyle = '#ffffff0d'; c.beginPath(); c.roundRect(i * 120 + 28, 55, 64, 450, 32); c.fill();
@@ -701,7 +761,7 @@ function draw(g) {
     if (w.hp <= 0) continue;
     const x = w.lane * 120 + 60, color = w.side > 0 ? '#3ef0c0' : '#ff5d7a';
     if (w.shot) { c.strokeStyle = color; c.lineWidth = 3; c.beginPath(); c.moveTo(x, w.y); c.lineTo(x, w.shot.y); c.stroke(); }
-    c.save(); c.translate(x, w.y); c.shadowColor = color; c.shadowBlur = 14;
+    c.save(); c.translate(x, w.y); 
     c.strokeStyle = '#100a24'; c.lineWidth = 2;
     const part = (fill, px, py, pw, ph) => { c.fillStyle = fill; c.beginPath(); c.roundRect(px, py, pw, ph, 3); c.fill(); c.stroke(); };
     part('#3a3268', -21, 12, 42, 12); part('#554a92', -15, -10, 30, 24);
@@ -718,7 +778,7 @@ function draw(g) {
     const lift = u.fly ? 12 + Math.sin(g.time / 10 + u.lane) * 3 : u.frozen ? 0 : Math.abs(Math.sin(g.time / 8 + u.y / 20)) * 3;
     c.fillStyle = u.side > 0 ? '#3ef0c033' : '#ff5d7a33'; c.strokeStyle = u.side > 0 ? '#3ef0c0' : '#ff5d7a'; c.lineWidth = 2;
     c.beginPath(); c.ellipse(x, u.y + 12, 22, 8, 0, 0, 7); c.fill(); c.stroke();
-    { c.save(); c.translate(x, u.y - lift); if (u.hurt) c.filter = 'brightness(2)'; if (u.name === 'Boss') c.scale(1.5, 1.5); sprite(c, u, g.time); c.restore(); }
+    { c.save(); c.translate(x, u.y - lift); if (u.name === 'Boss') c.scale(1.5, 1.5); sprite(c, u, g.time); if (u.hurt) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .5; sprite(c, u, g.time); } c.restore(); }
     if (u.hurt) { u.hurt--; c.fillStyle = '#ffd166'; for (let i = 0; i < 3; i++) c.fillRect(x + Math.sin(g.time + i * 2) * 16, u.y - 12 + Math.cos(g.time * 2 + i) * 14, 3, 3); }
     if (u.ally) text('A', x + 20, u.y + 8, 13);
     if (u.frozen) text('❄️', x + 20, u.y - 16, 16);
@@ -755,7 +815,7 @@ function draw(g) {
 
 let last = performance.now(), acc = 0;
 function loop(now) {
-  acc = Math.min(acc + now - last, 100); last = now;
+  acc = Math.min(acc + now - last, 50); last = now;
   while (acc >= 1000 / 60) { if (game && !game.over && !game.paused) update(game); acc -= 1000 / 60; }
   if (game) draw(game);
   requestAnimationFrame(loop);
@@ -800,7 +860,7 @@ function command(cmd) {
   if (cmd === 'left' || cmd === 'right') { lane = Math.max(0, Math.min(2, lane + (cmd === 'left' ? -1 : 1))); game.aim = { lane }; }
   else if (cmd === 'prev' || cmd === 'next') cards[(on + (cmd === 'prev' ? -1 : 1) + cards.length) % cards.length]?.click();
   else if (cmd === 'pause') document.querySelector('.topbar button:last-child').click();
-  else if (cmd === 'back') home();
+  else if (cmd === 'back') leave(document.querySelector('.topbar button'));
   else if (cmd === 'ok') {
     if (game.over) return play();
     const cv = document.querySelector('canvas'), r = cv.getBoundingClientRect(), k = Math.min(r.width / 360, r.height / 560);
