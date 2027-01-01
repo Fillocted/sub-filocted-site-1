@@ -86,6 +86,37 @@
   .topbar button{padding:2px 8px;margin:2px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   main>nav.result{position:fixed;left:50%;top:58%;transform:translateX(-50%);width:min(90%,340px);z-index:20;padding:10px;border-radius:16px;background:#160f33ee;border:2px solid #3ef0c0;flex-direction:column;align-items:center}
+  *{scrollbar-width:none}
+  *::-webkit-scrollbar{display:none}
+  canvas{box-shadow:none}
+  h3{margin:8px 0 6px;font-size:1rem}
+  .loadout{position:sticky;top:0;z-index:5;width:100%;display:flex;flex-direction:column;align-items:center;padding-bottom:8px;background:#1d1445;border-bottom:2px solid #3ef0c066;border-radius:0 0 16px 16px}
+  .cards.cards{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px}
+  .cards.deck{grid-template-columns:repeat(4,72px);justify-content:center}
+  .cards .unit{padding:6px 1px 3px;border-width:2px;border-radius:10px;font-size:.66rem;min-width:0;background:linear-gradient(color-mix(in srgb,var(--r) 35%,#1d1640),#1d1640 75%);box-shadow:0 2px 0 #0007}
+  .cards .unit>img:not(small img){width:40px!important;height:40px!important}
+  .cards .unit b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cards .unit .cost{font-size:.65rem;padding:0 3px}
+  .cards.deck{grid-template-columns:repeat(5,minmax(0,70px))}
+  .empty{display:grid;place-items:center;border:2px dashed #ffffff44;border-radius:10px;font-size:1.6rem;color:#ffffff66;min-height:74px}
+  .hand{display:flex;flex-wrap:wrap;justify-content:center}
+  .hand button{width:calc(20% - 3px)}
+  .hand button.spell{width:calc(25% - 3px)}
+  .nav3{display:flex;justify-content:space-between;width:92%;margin-top:6px}
+  .nav3 button{padding:6px 16px}
+  .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;width:min(92%,420px);margin:4px 0}
+  .actions.skins{grid-template-columns:repeat(3,minmax(0,1fr));font-size:.8rem}
+  .actions button{margin:0}
+  .hero{margin:6px;padding:8px}
+  .hero>img{width:96px!important;height:96px!important}
+  .hero h2{margin:2px}
+  .big{width:min(88%,340px);padding:9px;margin:3px}
+  .card{padding:8px;margin:3px;font-size:.9rem}
+  .orbit{width:132px;height:132px;margin:8px}
+  .play{margin:6px}
+  .tile{padding:6px}
+  main>nav.hand .spell{width:calc(25% - 4px)!important;min-width:0!important;margin:1px!important;padding:2px 0;font-size:.62rem}
+  main>nav.hand button:not(.spell){width:calc(20% - 4px)!important;min-width:0!important;margin:1px!important;padding:2px 0}
 </style>
 </head>
 <body>
@@ -131,7 +162,27 @@ const T = [
   { name:'Licurici', info:'luminează de departe', cost:3, hp:40, dmg:0.4, speed:0.7, range:120, fly:true, price:350 },
   { name:'Vulcan', info:'explodează în zonă', cost:7, hp:300, dmg:0.9, speed:0.3, range:60, splash:true, price:850 },
   { name:'Cactus Regal', info:'regele deșertului', cost:6, hp:280, dmg:0.65, speed:0.4, range:45, splash:true, price:750 },
-  { name:'Titan', info:'cel mai mare luptător', cost:9, hp:520, dmg:1.2, speed:0.25, range:55, splash:true, price:1200 }
+  { name:'Titan', info:'cel mai mare luptător', cost:9, hp:520, dmg:1.2, speed:0.25, range:55, splash:true, price:1200 },
+  { name:'Bufniță', info:'vede departe', cost:3, hp:60, dmg:0.45, speed:0.7, range:120, fly:true, price:340 },
+  { name:'Urs', info:'puternic și calm', cost:5, hp:270, dmg:0.6, speed:0.45, range:34,  price:520 },
+  { name:'Lup', info:'vânător rapid', cost:3, hp:75, dmg:0.65, speed:1.3, range:34,  price:370 },
+  { name:'Veveriță', info:'mică și iute', cost:1, hp:28, dmg:0.3, speed:1.6, range:34,  price:130 },
+  { name:'Pirat', info:'taie tot', cost:4, hp:150, dmg:0.75, speed:0.6, range:34,  price:430 },
+  { name:'Samurai', info:'lovitură precisă', cost:5, hp:160, dmg:1, speed:0.7, range:34,  price:720 },
+  { name:'Arcaș', info:'săgeți de la distanță', cost:3, hp:45, dmg:0.4, speed:0.6, range:160,  price:390 },
+  { name:'Câine Robot', info:'latră și mușcă', cost:2, hp:80, dmg:0.35, speed:1, range:34,  price:210 },
+  { name:'Satelit', info:'vindecă de sus', cost:4, hp:70, dmg:0.15, speed:0.55, range:70, fly:true, heal:.35, price:540 },
+  { name:'Asteroid', info:'stâncă zburătoare', cost:4, hp:200, dmg:0.5, speed:0.5, range:34, fly:true, price:360 },
+  { name:'Pompier', info:'stinge totul în zonă', cost:4, hp:130, dmg:0.5, speed:0.55, range:70, splash:true, price:580 },
+  { name:'Bucătar', info:'aruncă tigăi', cost:3, hp:100, dmg:0.6, speed:0.55, range:50,  price:310 },
+  { name:'Astronaut', info:'plutește și trage', cost:5, hp:120, dmg:0.55, speed:0.5, range:110, fly:true, price:780 },
+  { name:'Mumie', info:'greu de oprit', cost:4, hp:250, dmg:0.35, speed:0.35, range:34,  price:320 },
+  { name:'Șarpe', info:'mușcătură veninoasă', cost:2, hp:55, dmg:0.7, speed:0.8, range:34,  price:230 },
+  { name:'Păianjen', info:'opt picioare agile', cost:3, hp:85, dmg:0.55, speed:1, range:34,  price:330 },
+  { name:'Gorilă', info:'pumni uriași', cost:6, hp:310, dmg:0.85, speed:0.5, range:40, splash:true, price:820 },
+  { name:'Nor Furtunos', info:'fulgeră în zonă', cost:6, hp:130, dmg:0.55, speed:0.4, range:100, fly:true, splash:true, price:900 },
+  { name:'Soare Mic', info:'arde de la distanță', cost:7, hp:180, dmg:0.7, speed:0.35, range:130, fly:true, price:1000 },
+  { name:'Jeleu', info:'moale, dar încăpățânat', cost:3, hp:180, dmg:0.3, speed:0.4, range:34,  price:270 }
 ];
 let save = { coins:0, level:1, owned:[0,1,2], team:[0,1,2], streak:0, skin:{}, skins:[], done:0, units:0, spells:0 };
 try { save = { ...save, ...JSON.parse(localStorage.getItem('duel')) }; } catch {}
@@ -229,6 +280,26 @@ function body(c, u, time) {
     'Vulcan'() { legs('#3a2020'); poly('#6b3a30',-24,8,-9,-30,9,-30,24,8); poly('#ff7b1c',-9,-30,-4,-18,0,-28,5,-16,9,-30); dot(-4,-42-a*8,4,'#ffd166'); dot(6,-36-a*12,3,'#ff7b1c'); eyes(-8,7); box(-10,0,20,4,col); },
     'Cactus Regal'() { box(-13,-34,26,46,'#2f8a68',13); box(-27,-20-a*8,11,20,'#2f8a68'); box(16,-20-a*8,11,20,'#2f8a68'); poly('#ffd93d',-11,-33,-13,-48,-4,-40,0,-52,4,-40,13,-48,11,-33); eyes(-20,5); box(-13,-6,26,5,col); },
     'Titan'() { legs('#31405f'); box(-26,-32,52,40,'#5a6f9e',10); dot(0,-14,9+a*3,col); box(-40,-30-a*16,15,38,'#46598a',7); box(25,-30-a*16,15,38,'#46598a',7); box(-14,-50,28,20,'#8298c8',8); box(-10,-44,20,5,col,2); },
+    'Bufniță'() { poly('#7a5236',-8,-14,-28,-6+f*10,-8,8); poly('#7a5236',8,-14,28,-6+f*10,8,8); box(-13,-28,26,38,'#a9774f',13); dot(-6,-18,7,'#fff'); dot(6,-18,7,'#fff'); dot(-6,-18,3,'#222'); dot(6,-18,3,'#222'); poly('#ffb627',-3,-12,3,-12,0,-6); poly(col,-12,-26,-14,-40,-4,-28); poly(col,12,-26,14,-40,4,-28); },
+    'Urs'() { legs('#5a3a24'); box(-19,-18,38,30,'#8c5a34',13); dot(-10,-34,6,'#8c5a34'); dot(10,-34,6,'#8c5a34'); dot(0,-24,13,'#a06a40'); eyes(-27,5); dot(0,-19,5,'#d9b08c'); box(-19,-4,38,5,col); dot(-22,-8-a*12,7,'#8c5a34'); dot(22,-8-a*12,7,'#8c5a34'); },
+    'Lup'() { legs('#4d5566'); box(-14,-14,28,20,'#7b8599',9); poly('#7b8599',-13,-30,-11,-46,-3,-34); poly('#7b8599',13,-30,11,-46,3,-34); poly('#9aa4b8',-14,-32,14,-32,0,-10-a*4); eyes(-27,5); dot(0,-14,2.5,'#222'); box(-14,-6,28,5,col); },
+    'Veveriță'() { legs('#8a4a20'); dot(14,-14+f*3,12,'#d97b34'); box(-9,-10,18,18,'#c96a2b',8); dot(0,-18,10,'#d97b34'); poly('#c96a2b',-8,-24,-7,-36,-1,-27); poly('#c96a2b',8,-24,7,-36,1,-27); eyes(-20,4); dot(0,2+a*3,4,col); },
+    'Pirat'() { legs('#333'); box(-12,-14,24,22,'#b83b3b',6); dot(0,-23,11,'#ffd8b5'); poly('#222',-17,-29,0,-45,17,-29); dot(0,-35,3,'#fff'); dot(-4,-23,3,'#222'); dot(5,-23,2,'#222'); box(-12,-4,24,5,col); c.save(); c.translate(16,-6); c.rotate(-.5+a*1.7); box(-2,-24,5,26,'#dfe5ff'); c.restore(); },
+    'Samurai'() { legs('#2b2440'); box(-15,-16,30,24,'#9d2533',5); dot(0,-23,10,'#ffd8b5'); poly('#31244d',-16,-28,0,-42,16,-28); poly('#ffd166',-9,-34,-17,-50,-3,-39); poly('#ffd166',9,-34,17,-50,3,-39); eyes(-23,4); box(-15,-4,30,5,col); c.save(); c.translate(18,-8); c.rotate(-.7+a*2); box(-1,-34,3,36,'#eef3ff'); c.restore(); },
+    'Arcaș'() { legs('#2d5a3a'); box(-10,-14,20,20,'#3f8f55',6); dot(0,-23,10,'#ffd8b5'); poly(col,-12,-27,2,-45,12,-27); eyes(-23,4); c.beginPath(); c.arc(12,-8,16,-1.3,1.3); c.stroke(); box(6-a*5,-9,24,3,'#eee',1); },
+    'Câine Robot'() { legs('#68718c'); box(-15,-12,30,17,'#aab4d4',6); box(-11,-31,22,19,'#c7d0ee',6); box(-16,-32,7,14,col,3); box(9,-32,7,14,col,3); eyes(-24,5); box(-5,-18,10,3+a*5,'#222',1); box(14,-12+s*4,11,4,col,2); },
+    'Satelit'() { box(-34,-18,18,12,'#3b6fd4',1); box(16,-18,18,12,'#3b6fd4',1); box(-16,-14,32,4,'#999',1); box(-11,-24,22,24,'#d5dbf0',6); dot(0,-12,6,col); box(-2,-34,4,10,'#999',1); dot(0,-36,3+a*2,'#ffd166'); },
+    'Asteroid'() { poly('#7d6a5f',-18,-6,-12,-26,6,-30,20,-16,15,6,-6,10); dot(-8,-18,4,'#5a4a42'); dot(11,-3,5,'#5a4a42'); eyes(-12,6); poly(col,-6,10,0,24+f*5,6,10); },
+    'Pompier'() { legs('#333'); box(-13,-16,26,24,'#d84315',6); dot(0,-23,10,'#ffd8b5'); box(-14,-36,28,10,'#c62828',6); dot(0,-34,3,'#ffd166'); eyes(-23,4); box(-13,-3,26,5,col); box(8,-11,18,6,'#888',2); if (a>.3) dot(30,-8,a*6,'#8fe3ff'); },
+    'Bucătar'() { legs('#333'); box(-13,-16,26,24,'#f4f6ff',7); dot(0,-23,10,'#ffd8b5'); box(-9,-42,18,14,'#fff',6); box(-11,-31,22,5,'#fff',2); eyes(-23,4); box(-13,-4,26,5,col); dot(21,-12-a*14,8,'#555'); box(12,-8-a*10,8,4,'#333',1); },
+    'Astronaut'() { box(-16,-16,32,22,'#8d96b8',5); box(-12,-14,24,24,'#eef1fb',9); dot(0,-25,13,'#eef1fb'); box(-9,-31,18,12,'#1c2a55',6); dot(-3,-28,2,'#8fe3ff'); box(-12,-2,24,5,col); box(9,-8,17,6,'#667',2); legs('#c9cfe6'); },
+    'Mumie'() { legs('#cbbd96'); box(-14,-34,28,42,'#e3d6ae',12); for (const y of [-26,-14,-4]) { c.beginPath(); c.moveTo(-14,y); c.lineTo(14,y+5); c.stroke(); } box(-9,-27,18,7,'#222',3); dot(-4,-23,2,col); dot(4,-23,2,col); box(10,-16-a*6,18,6,'#e3d6ae',2); },
+    'Șarpe'() { dot(0,6,16,'#3f9e4d'); dot(0,-4,12,'#52b561'); box(-7,-28,14,24,'#52b561',7); dot(0,-28-a*5,11,'#63c972'); eyes(-31-a*5,5); poly(col,-2,-20-a*5,0,-10,2,-20-a*5); },
+    'Păianjen'() { for (const m of [-1,1]) for (let i=0;i<4;i++) { c.beginPath(); c.moveTo(m*8,-6); c.lineTo(m*(18+i*3),-22+i*9+s*3); c.lineTo(m*(24+i*3),-8+i*7); c.stroke(); } dot(0,-2,14,'#3d2b52'); dot(0,-18,10,'#55407a'); eyes(-19,5); dot(0,-2,5,col); },
+    'Gorilă'() { legs('#2b2b35'); box(-22,-24,44,34,'#474757',15); dot(0,-30,12,'#474757'); dot(0,-27,8,'#8a7a78'); eyes(-32,4); box(-22,-2,44,5,col); box(-34,-18-a*16,13,30,'#3a3a48',6); box(21,-18-a*16,13,30,'#3a3a48',6); },
+    'Nor Furtunos'() { dot(-12,-14,12,'#8f9bc4'); dot(12,-14,12,'#8f9bc4'); dot(0,-22,15,'#a7b2d8'); box(-22,-14,44,13,'#8f9bc4',7); eyes(-18,6); if (a>.4) poly('#ffe14d',-2,-2,8,-2,1,8,7,8,-6,24,-1,11,-7,11); dot(0,-6,3,col); },
+    'Soare Mic'() { for (let i=0;i<10;i++) { const q=i*.628+time/30; poly('#ff9f1c',Math.cos(q-.2)*15,-14+Math.sin(q-.2)*15,Math.cos(q)*27,-14+Math.sin(q)*27,Math.cos(q+.2)*15,-14+Math.sin(q+.2)*15); } dot(0,-14,17,'#ffd93d'); eyes(-17,6); dot(0,-7,3+a*3,col); },
+    'Jeleu'() { poly('#7be0a8cc',-22,10,-19,-14,-10,-26+f*3,10,-26+f*3,19,-14,22,10); dot(-8,-18,3,'#fff8'); eyes(-10,7); dot(0,0,4+a*3,col); },
     sp0() { poly('#ff9f1c',-4,-4,-22,-26,6,-14); dot(4,0,11,'#b5543a'); dot(1,-3,3,'#ffd166'); },
     sp1() { c.strokeStyle = '#8fe3ff'; c.lineWidth = 4; for (let i=0;i<3;i++) { const q=i*1.047; c.beginPath(); c.moveTo(Math.cos(q)*17,-6+Math.sin(q)*17); c.lineTo(-Math.cos(q)*17,-6-Math.sin(q)*17); c.stroke(); } },
     sp2() { box(-6,-24,12,36,'#3ef08a'); box(-18,-12,36,12,'#3ef08a'); },
@@ -346,6 +417,7 @@ function sketch(node) {
   }));
 }
 function write(c, t, x, y, size) {
+  if (!EMOJI.test(t)) return c.fillText(t, x, y);
   const parts = String(t).split(EMOJI), w = parts.map((p, i) => i % 2 ? size * 1.2 : c.measureText(p).width);
   let at = x - w.reduce((a, b) => a + b, 0) / 2;
   c.textAlign = 'left';
@@ -410,6 +482,14 @@ function awards() {
 function quests() {
   daily(); app.innerHTML = '';
   el('h2', 'Misiunile de azi');
+  const clock = el('p', ''), day = save.day;
+  const tick = () => {
+    if (new Date().toDateString() !== day) return quests();
+    const now = new Date(), left = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now) / 1000);
+    clock.textContent = 'Misiuni noi în ' + [left / 3600, left / 60 % 60, left % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':');
+  };
+  tick();
+  const timer = setInterval(() => clock.isConnected ? tick() : clearInterval(timer), 1000);
   const loose = T.filter((t, i) => save.owned.includes(i) && ((save.up ||= {})[i] || 0) < 5);
   [['Câștigă 2 dueluri', save.wins, 2, '200 💰', () => save.coins += 200],
    ['Trimite 25 de unități', save.q.units, 25, '+1 nivel la un personaj', () => {
@@ -428,20 +508,25 @@ function quests() {
   });
   button('⬅ Meniu', home, app, 'big');
 }
-function titles() {
+function titles(picked) {
+  const pos = picked === undefined ? 0 : app.scrollTop;
   app.innerHTML = '';
   el('h2', 'Titluri');
+  el('p', 'Apasă pe un titlu ca să vezi cum îl obții.');
   const w = save.level - 1 + (save.w2 || 0), st = save.stars || 0, tr = save.trophies;
-  [['Recrut de Orbită', true], ['Spărgător de Turnuri', w >= 1], ['Pilot de Duminică', w >= 3], ['Spaima Asteroizilor', w >= 10], ['Legenda Galaxiei', w >= 30],
-   ['Vânător de Stele', st >= 10], ['Colecționar de Constelații', st >= 50], ['Cuceritorul Roșu', tr >= 200], ['Domnul Inelelor de Gheață', tr >= 1250], ['Îmblânzitorul Soarelui', tr >= 2000],
-   ['Generalul Furnicar', save.units >= 100], ['Armată de Unul Singur', save.units >= 500], ['Ucenic Vrăjitor', save.spells >= 10], ['Magul Meteoriților', save.spells >= 75], ['Harnicul Cosmosului', save.done >= 5],
-   ['Nu Ratează o Zi', save.done >= 30], ['Campion de Turneu', save.cups > 0], ['Ultimul Supraviețuitor', save.best >= 180], ['Stilist Interstelar', save.skins.length >= 5], ['Șeful Echipajului', save.owned.length === T.length]
-  ].forEach(([name, ok], n) => {
-    const [rn, color] = RAR['00010012030111200323'[n] || 0];
-    const b = button(`${ok ? '' : '🔒 '}${name} · ${rn}`, () => { save.title = name; store(); titles(); }, app, 'card' + ((save.title || 'Recrut de Orbită') === name ? ' on' : ''));
-    b.disabled = !ok; b.style.borderColor = color;
+  [['Recrut de Orbită', 1, 1, 'Îl ai de la început'], ['Spărgător de Turnuri', w, 1, 'Câștigă un duel'], ['Pilot de Duminică', w, 3, 'Câștigă 3 dueluri'], ['Spaima Asteroizilor', w, 10, 'Câștigă 10 dueluri'], ['Legenda Galaxiei', w, 30, 'Câștigă 30 de dueluri'],
+   ['Vânător de Stele', st, 10, 'Adună 10 stele'], ['Colecționar de Constelații', st, 50, 'Adună 50 de stele'], ['Cuceritorul Roșu', tr, 200, 'Ajungi la 200 de trofee'], ['Domnul Inelelor de Gheață', tr, 1250, 'Ajungi la 1250 de trofee'], ['Îmblânzitorul Soarelui', tr, 2000, 'Ajungi la 2000 de trofee'],
+   ['Generalul Furnicar', save.units, 100, 'Trimite 100 de unități'], ['Armată de Unul Singur', save.units, 500, 'Trimite 500 de unități'], ['Ucenic Vrăjitor', save.spells, 10, 'Folosește 10 vrăji'], ['Magul Meteoriților', save.spells, 75, 'Folosește 75 de vrăji'], ['Harnicul Cosmosului', save.done, 5, 'Termină 5 misiuni zilnice'],
+   ['Nu Ratează o Zi', save.done, 30, 'Termină 30 de misiuni zilnice'], ['Campion de Turneu', save.cups || 0, 1, 'Câștigă un turneu'], ['Ultimul Supraviețuitor', save.best || 0, 180, 'Rezistă 180 de secunde în Rezistență'], ['Stilist Interstelar', save.skins.length, 5, 'Deține 5 skinuri'], ['Șeful Echipajului', save.owned.length, T.length, 'Deblochează toate personajele']
+  ].forEach(([name, have, goal, how], n) => {
+    const [rn, color] = RAR['00010012030111200323'[n]], ok = have >= goal;
+    const b = button(`${ok ? '' : '🔒 '}${name} · ${rn}`, () => { if (ok) { save.title = name; store(); } titles(n); }, app, 'card' + ((save.title || 'Recrut de Orbită') === name ? ' on' : ''));
+    b.style.borderColor = color;
+    if (!ok) b.style.opacity = .65;
+    if (picked === n) el('p', `${how} · ${Math.min(have, goal)}/${goal}${ok ? ' ✅' : ''}`);
   });
   button('⬅ Meniu', home, app, 'big');
+  app.scrollTop = pos;
 }
 
 function settings() {
@@ -500,31 +585,36 @@ const rarity = t => RAR[t.price <= 200 ? 0 : t.price <= 350 ? 1 : t.price <= 600
 let shopPos = 0, order = 0, filter = 0;
 function shop() {
   app.innerHTML = '';
-  el('h2', `Echipa ta ${save.team.length}/4 · 💰 ${save.coins}`);
+  const head = el('div', ''); head.className = 'loadout';
+  el('h3', `Echipa ta ${save.team.length}/5 · 💰 ${save.coins}`, head);
   const make = (i, parent) => {
     const t = T[i], [rn, color] = rarity(t), owned = save.owned.includes(i);
     const b = button('', () => { shopPos = app.scrollTop; detail(i); }, parent, 'unit' + (owned ? '' : ' locked'));
-    b.style.borderColor = color;
+    b.style.borderColor = color; b.style.setProperty('--r', color); b.title = `${t.name} · ${rn}`;
     el('span', `⚡${t.cost}`, b).className = 'cost';
     b.append(pic(t.name, 56));
     el('b', t.name, b);
-    el('small', owned ? `Nivel ${((save.up ||= {})[i] || 0) + 1}` : `🔒 ${t.price} 💰`, b);
-    el('small', rn, b).style.color = color;
+    el('small', owned ? `Nv. ${((save.up ||= {})[i] || 0) + 1}` : `${t.price} 💰`, b);
   };
-  const deck = el('div', ''); deck.className = 'cards';
+  const deck = el('div', '', head); deck.className = 'cards deck';
   save.team.forEach(i => make(i, deck));
-  el('h2', `Colecția · ${save.owned.length}/${T.length}`);
+  for (let k = save.team.length; k < 5; k++) el('div', '+', deck).className = 'empty';
+  el('h3', `Colecția · ${save.owned.length}/${T.length}`);
   const tools = el('div', ''); tools.className = 'chips';
   button(`Sortare: ${['preț', 'cost', 'raritate'][order]}`, () => { order = (order + 1) % 3; shopPos = app.scrollTop; shop(); }, tools);
   button(`Filtru: ${['toate', 'zburătoare', 'de sol'][filter]}`, () => { filter = (filter + 1) % 3; shopPos = app.scrollTop; shop(); }, tools);
   const all = el('div', ''); all.className = 'cards';
   [...T.keys()].filter(i => !save.team.includes(i) && (!filter || !!T[i].fly === (filter === 1))).sort((a, b) => order === 1 ? T[a].cost - T[b].cost : order === 2 ? RAR.indexOf(rarity(T[b])) - RAR.indexOf(rarity(T[a])) : T[a].price - T[b].price).forEach(i => make(i, all));
-  button('⬅ Meniu', () => { shopPos = 0; home(); }, app, 'big');
-  app.scrollTop = shopPos;
+    app.scrollTop = shopPos;
 }
 function detail(i) {
   const t = T[i], [rn, color] = rarity(t), owned = save.owned.includes(i), lv = (save.up ||= {})[i] || 0, m = 1 + lv * .1;
   app.innerHTML = ''; app.scrollTop = 0;
+  const box = cls => Object.assign(el('div', ''), { className: cls });
+  const top = box('nav3');
+  button('‹', () => detail((i + T.length - 1) % T.length), top);
+  button('⬅ Colecție', shop, top);
+  button('›', () => detail((i + 1) % T.length), top);
   const hero = el('div', ''); hero.className = 'hero'; hero.style.borderColor = color;
   hero.append(pic(t.name, 130));
   el('h2', t.name, hero);
@@ -534,21 +624,34 @@ function detail(i) {
     const bar = el('div', '', hero); bar.className = 'bar';
     const fill = el('div', '', bar); fill.className = 'fill'; fill.style.cssText = `width:${Math.min(100, val / max * 100)}%;background:${color}`;
   }
-  const act = (text, off, click) => { button(text, () => { click(); store(); detail(i); }, app, 'big').disabled = off; };
+  const main = box('actions'), skins = box('actions skins');
+  const act = (text, off, click, parent = main) => { button(text, () => { click(); store(); detail(i); }, parent).disabled = off; };
   if (!owned) act(`Deblochează · ${t.price} 💰`, save.coins < t.price, () => { save.coins -= t.price; save.owned.push(i); });
   else {
     const on = save.team.includes(i);
-    act(on ? 'Scoate din echipă' : 'Pune în echipă', on ? save.team.length < 2 : save.team.length > 3, () => { save.team = on ? save.team.filter(j => j !== i) : [...save.team, i]; });
+    act(on ? 'Scoate din echipă' : 'Pune în echipă', on ? save.team.length < 2 : save.team.length > 4, () => { save.team = on ? save.team.filter(j => j !== i) : [...save.team, i]; });
     if (lv < 5) act(`⬆ Nivel ${lv + 2} · ${80 * (lv + 1)} 💰`, save.coins < 80 * (lv + 1), () => { save.coins -= 80 * (lv + 1); save.up[i] = lv + 1; });
     for (const k of [0, 1, 2]) {
       const have = !k || save.skins.includes(t.name + k), on2 = (save.skin[t.name] || 0) === k;
-      act(`${k ? 'Skin ' + SKINS[k].name : 'Skin Clasic'}${on2 ? ' ✅' : have ? '' : ` · ${SKINS[k].price} 💰`}`, !have && save.coins < SKINS[k].price, () => {
+      act(`${k ? SKINS[k].name : 'Clasic'}${on2 ? ' ✅' : have ? '' : ` · ${SKINS[k].price} 💰`}`, !have && save.coins < SKINS[k].price, () => {
         if (!have) { save.coins -= SKINS[k].price; save.skins.push(t.name + k); }
         save.skin[t.name] = k;
-      });
+      }, skins);
     }
   }
-  button('⬅ Înapoi', shop, app, 'big');
+  const good = [], bad = [];
+  if (t.fly) { good.push('unitățile de sol cu rază mică'); bad.push('turnurile și trăgătorii'); }
+  else if (t.range <= 34) bad.push('unitățile zburătoare');
+  if (t.splash) good.push('grupurile de inamici');
+  if (t.range > 100) { good.push('inamicii lenți'); bad.push('atacurile rapide de aproape'); }
+  if (t.hp >= 180) good.push('rolul de zid în față');
+  if (t.speed >= 1) good.push('benzile lăsate libere');
+  if (t.hp < 60) bad.push('meteorit și atacuri în zonă');
+  const tips = el('div', ''); tips.className = 'panel';
+  el('div', `✅ Bun pentru: ${good.join(', ') || 'luptă obișnuită'}`, tips);
+  el('div', `🚫 Ferește-l de: ${bad.join(', ') || 'inamici mai scumpi'}`, tips);
+  if (t.heal) el('div', '❤ Vindecă aliații apropiați.', tips);
+  
 }
 
 function play() {
@@ -587,7 +690,7 @@ function play() {
     g.cards.push([b, T[i].cost]);
   });
   SPELLS.forEach(([icon, name, cost], k) => {
-    const b = button(`${name} ⚡${cost}`, () => { g.spell = k; mark(b); }, nav);
+    const b = button(`${name} ⚡${cost}`, () => { g.spell = k; mark(b); }, nav, 'spell');
     b.prepend(pic(icon, 26));
     g.cards.push([b, cost]);
   });
@@ -652,7 +755,9 @@ function update(g) {
     for (const i of [any([0, 2]), any(pool.filter(i => T[i].cost <= 4))])
       if (g.foeEnergy >= T[i].cost) { g.foeEnergy -= T[i].cost; spawn(i, weak, -1); }
   }
+  let order = -1;
   for (const u of g.units) {
+    order++;
     if (u.hp <= 0) continue;
     if (planet().burn) u.hp -= .03;
     if (u.shield) u.shield--;
@@ -666,7 +771,7 @@ function update(g) {
     if (near.length) (u.splash ? near : [near[0]]).forEach(v => hit(v, u.dmg));
     else if (g.towers.some(w => w.side !== u.side && w.lane === u.lane && w.hp > 0 && (u.y - w.y) * u.side < Math.max(34, Math.min(140, u.range))))
       g.towers.find(w => w.side !== u.side && w.lane === u.lane).hp -= u.dmg;
-    else if (!nearGoal(g, u) && g.units.some((a, k) => { const d = (u.y - a.y) * u.side; return a !== u && a.side === u.side && a.lane === u.lane && !a.fly === !u.fly && d < 30 && (d > 0 || (d === 0 && k < g.units.indexOf(u))); })) continue;
+    else if (!nearGoal(g, u) && g.units.some((a, k) => { const d = (u.y - a.y) * u.side; return a !== u && a.side === u.side && a.lane === u.lane && !a.fly === !u.fly && d < 30 && (d > 0 || (d === 0 && k < order)); })) continue;
     else if (u.side > 0 ? u.y > 60 : u.y < 500) { u.y -= u.speed * u.side; u.moved = g.time; }
     else if (u.side > 0) g.foe -= u.dmg;
     else g.me -= u.dmg;
@@ -827,8 +932,10 @@ function draw(g) {
 let last = performance.now(), acc = 0;
 function loop(now) {
   acc = Math.min(acc + now - last, 50); last = now;
-  while (acc >= 1000 / 60) { if (game && !game.over && !game.paused) update(game); acc -= 1000 / 60; }
-  if (game) draw(game);
+  let stepped = false;
+  while (acc >= 1000 / 60) {
+    stepped = true; if (game && !game.over && !game.paused) update(game); acc -= 1000 / 60; }
+  if (game && stepped) draw(game);
   requestAnimationFrame(loop);
 }
 let drag = null;
@@ -851,7 +958,7 @@ addEventListener('pointerup', e => { const o = drag && over(e); if (o) o.cv.onpo
 addEventListener('pointercancel', () => { drag = null; if (game) game.aim = null; });
 new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(sketch))).observe(app, { childList: true, subtree: true });
 const dock = document.createElement('footer');
-for (const [icon, label, open] of [['👥', 'Cărți', shop], ['🗺️', 'Planete', map], ['▶', 'Bază', home], ['🎯', 'Misiuni', quests], ['⭐', 'Titluri', titles]])
+for (const [icon, label, open] of [['👥', 'Cărți', shop], ['🗺️', 'Planete', map], ['▶', 'Bază', home], ['🎯', 'Misiuni', quests], ['⭐', 'Titluri', () => titles()]])
   button(`${icon}\n${label}`, () => { shopPos = 0; open(); app.scrollTop = 0; [...dock.children].forEach(b => b.classList.toggle('on', b.textContent.includes(label))); }, dock, label === 'Bază' ? 'on' : '');
 document.body.append(dock);
 sketch(dock);
@@ -882,7 +989,7 @@ function command(cmd) {
 addEventListener('keydown', e => {
   const map = { ArrowLeft: 'left', ArrowRight: 'right', Escape: 'back', p: 'pause', q: 'prev', e: 'next', ...(game ? { ' ': 'ok', Enter: 'ok' } : { ArrowUp: 'up', ArrowDown: 'down' }) };
   if (map[e.key]) { e.preventDefault(); command(map[e.key]); }
-  else if (game && /^[1-8]$/.test(e.key)) document.querySelectorAll('.hand button')[e.key - 1]?.click();
+  else if (game && /^[1-9]$/.test(e.key)) document.querySelectorAll('.hand button')[e.key - 1]?.click();
 });
 const PAD = { 0: 'ok', 1: 'back', 4: 'prev', 5: 'next', 9: 'pause', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
 (function poll() {
